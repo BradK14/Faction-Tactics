@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 // This class matches the structure the server expects
 [System.Serializable]
-public class TileData
+public class TileInfo
 {
     public int x;
     public int y;
@@ -25,14 +25,14 @@ public class TileData
     public int startingUnitPlayer = 1;
 }
 
-public class MapData : ScriptableObject
+public class MapInfo : ScriptableObject
 {
     public int width = 10;
     public int height = 10;
-    public List<TileData> tiles = new();
+    public List<TileInfo> tiles = new();
 
     // Access a tile using x, y coordinates
-    public TileData GetTile(int x, int y)
+    public TileInfo GetTile(int x, int y)
     {
         // Return null if out of bounds
         if (x < 0 || x >= width || y < 0 || y >= height)

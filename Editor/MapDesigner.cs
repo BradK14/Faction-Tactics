@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 public class MapDesigner : EditorWindow
 {
-    private MapData mapData;
+    private MapInfo mapData;
     private Vector2 scrollPosition;
     private List<int> selectedIndeces = new();
     private string mapName = "NewMapDesign";
@@ -21,7 +21,7 @@ public class MapDesigner : EditorWindow
     private void OnGUI()
     {
         // Assign or create a working file
-        mapData = (MapData)EditorGUILayout.ObjectField("Current Map:", mapData, typeof(MapData), false);
+        mapData = (MapInfo)EditorGUILayout.ObjectField("Current Map:", mapData, typeof(MapInfo), false);
 
         if (mapData == null)
         {
@@ -48,7 +48,7 @@ public class MapDesigner : EditorWindow
                 }
 
                 // Create an empty map
-                MapData newMap = CreateInstance<MapData>();
+                MapInfo newMap = CreateInstance<MapInfo>();
 
                 // Set the map's height and width
                 newMap.width = mapWidth;
@@ -69,7 +69,7 @@ public class MapDesigner : EditorWindow
 
         // Synchronize grid size
         int totalCells = mapData.width * mapData.height;
-        while (mapData.tiles.Count < totalCells) mapData.tiles.Add(new TileData());
+        while (mapData.tiles.Count < totalCells) mapData.tiles.Add(new TileInfo());
 
         EditorGUILayout.BeginHorizontal();
 
@@ -169,7 +169,7 @@ public class MapDesigner : EditorWindow
         EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true));
         if (selectedIndeces.Count == 1)
         {
-            TileData tile = mapData.tiles[selectedIndeces[0]];
+            TileInfo tile = mapData.tiles[selectedIndeces[0]];
             GUILayout.Label($"Editing Tile ({tile.x}, {tile.y})", EditorStyles.boldLabel);
             tile.elevation = EditorGUILayout.IntField("Elevation", tile.elevation);
             tile.elevation = Mathf.Clamp(tile.elevation, 1, 5);
@@ -177,9 +177,9 @@ public class MapDesigner : EditorWindow
             tile.cliffEast = EditorGUILayout.Toggle("Cliff East", tile.cliffEast);
             tile.cliffSouth = EditorGUILayout.Toggle("Cliff South", tile.cliffSouth);
             tile.cliffWest = EditorGUILayout.Toggle("Cliff West", tile.cliffWest);
-            tile.resourceType = (TileData.ResourceType)EditorGUILayout.EnumPopup("Resource Type", tile.resourceType);
-            tile.startingStructure = (TileData.StartingStructure)EditorGUILayout.EnumPopup("Structure", tile.startingStructure);
-            if (tile.startingStructure != TileData.StartingStructure.None)
+            tile.resourceType = (TileInfo.ResourceType)EditorGUILayout.EnumPopup("Resource Type", tile.resourceType);
+            tile.startingStructure = (TileInfo.StartingStructure)EditorGUILayout.EnumPopup("Structure", tile.startingStructure);
+            if (tile.startingStructure != TileInfo.StartingStructure.None)
             {
                 EditorGUI.indentLevel++;
 
@@ -192,8 +192,8 @@ public class MapDesigner : EditorWindow
             {
                 tile.startingStructurePlayer = 1;
             }
-            tile.startingUnit = (TileData.StartingUnit)EditorGUILayout.EnumPopup("Unit", tile.startingUnit);
-            if (tile.startingUnit != TileData.StartingUnit.None)
+            tile.startingUnit = (TileInfo.StartingUnit)EditorGUILayout.EnumPopup("Unit", tile.startingUnit);
+            if (tile.startingUnit != TileInfo.StartingUnit.None)
             {
                 EditorGUI.indentLevel++;
 
@@ -212,8 +212,8 @@ public class MapDesigner : EditorWindow
         }
         else if (selectedIndeces.Count > 0)
         {
-            TileData tile = mapData.tiles[selectedIndeces[0]];  // First tile used as an example in input fields
-            TileData prevTile = tile;  // This is only used in the next loop for checking for multiple values
+            TileInfo tile = mapData.tiles[selectedIndeces[0]];  // First tile used as an example in input fields
+            TileInfo prevTile = tile;  // This is only used in the next loop for checking for multiple values
             string tileCoordinates = "";
             bool multElevation = false;
             bool multCN = false;
@@ -229,7 +229,7 @@ public class MapDesigner : EditorWindow
             bool anyUnits = false;
             foreach (int ind in selectedIndeces)
             {
-                TileData t = mapData.tiles[ind];
+                TileInfo t = mapData.tiles[ind];
                 tileCoordinates += "(" + t.x + "," + t.y + ")";
 
                 // Check for multiple different types of each map element across selected tiles
@@ -243,8 +243,8 @@ public class MapDesigner : EditorWindow
                 if (t.startingStructurePlayer != prevTile.startingStructurePlayer) multStructurePlayer = true;
                 if (t.startingUnit != prevTile.startingUnit) multUnit = true;
                 if (t.startingUnitPlayer != prevTile.startingUnitPlayer) multUnitPlayer = true;
-                if (t.startingStructure != TileData.StartingStructure.None) anyStructures = true;
-                if (t.startingUnit != TileData.StartingUnit.None) anyUnits = true;
+                if (t.startingStructure != TileInfo.StartingStructure.None) anyStructures = true;
+                if (t.startingUnit != TileInfo.StartingUnit.None) anyUnits = true;
 
                 prevTile = t;
             }
@@ -308,7 +308,7 @@ public class MapDesigner : EditorWindow
             // Resource Type
             if (multResourceType) EditorGUI.showMixedValue = true;
             EditorGUI.BeginChangeCheck();
-            TileData.ResourceType resourceType = (TileData.ResourceType)EditorGUILayout.EnumPopup("Resource Type", tile.resourceType);
+            TileInfo.ResourceType resourceType = (TileInfo.ResourceType)EditorGUILayout.EnumPopup("Resource Type", tile.resourceType);
             if (EditorGUI.EndChangeCheck())
             {
                 foreach (int ind in selectedIndeces)
@@ -319,13 +319,13 @@ public class MapDesigner : EditorWindow
             // Starting Structure
             if (multStructure) EditorGUI.showMixedValue = true;
             EditorGUI.BeginChangeCheck();
-            TileData.StartingStructure startingStructure = (TileData.StartingStructure)EditorGUILayout.EnumPopup("Structure", tile.startingStructure);
+            TileInfo.StartingStructure startingStructure = (TileInfo.StartingStructure)EditorGUILayout.EnumPopup("Structure", tile.startingStructure);
             if (EditorGUI.EndChangeCheck())
             {
                 foreach (int ind in selectedIndeces)
                 {
                     mapData.tiles[ind].startingStructure = startingStructure;
-                    if (startingStructure == TileData.StartingStructure.None) mapData.tiles[ind].startingStructurePlayer = 1;
+                    if (startingStructure == TileInfo.StartingStructure.None) mapData.tiles[ind].startingStructurePlayer = 1;
                 }
                     
             }
@@ -350,13 +350,13 @@ public class MapDesigner : EditorWindow
             // Starting Unit
             if (multUnit) EditorGUI.showMixedValue = true;
             EditorGUI.BeginChangeCheck();
-            TileData.StartingUnit startingUnit = (TileData.StartingUnit)EditorGUILayout.EnumPopup("Unit", tile.startingUnit);
+            TileInfo.StartingUnit startingUnit = (TileInfo.StartingUnit)EditorGUILayout.EnumPopup("Unit", tile.startingUnit);
             if (EditorGUI.EndChangeCheck())
             {
                 foreach (int ind in selectedIndeces)
                 {
                     mapData.tiles[ind].startingUnit = startingUnit;
-                    if (startingUnit == TileData.StartingUnit.None) mapData.tiles[ind].startingUnitPlayer = 1;
+                    if (startingUnit == TileInfo.StartingUnit.None) mapData.tiles[ind].startingUnitPlayer = 1;
                 }
                     
             }
@@ -390,7 +390,7 @@ public class MapDesigner : EditorWindow
         EditorGUILayout.EndHorizontal();
     }
 
-    private Texture2D GetGroundTexFromTile(TileData tile)
+    private Texture2D GetGroundTexFromTile(TileInfo tile)
     {
         Texture2D tex = null;
 
@@ -399,7 +399,7 @@ public class MapDesigner : EditorWindow
         return tex;
     }
 
-    private Texture2D GetCliffTexFromTile(TileData tile)
+    private Texture2D GetCliffTexFromTile(TileInfo tile)
     {
         Texture2D tex = null;
 
@@ -417,11 +417,11 @@ public class MapDesigner : EditorWindow
         return tex;
     }
 
-    private Texture2D GetResourceTexFromTile(TileData tile)
+    private Texture2D GetResourceTexFromTile(TileInfo tile)
     {
         Texture2D tex = null;
 
-        if (tile.resourceType != TileData.ResourceType.None)
+        if (tile.resourceType != TileInfo.ResourceType.None)
         {
             tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Images/Terrain/{tile.resourceType}Resource.png").texture;
         }
@@ -429,11 +429,11 @@ public class MapDesigner : EditorWindow
         return tex;
     }
 
-    private Texture2D GetStructureTexFromTile(TileData tile)
+    private Texture2D GetStructureTexFromTile(TileInfo tile)
     {
         Texture2D tex = null;
 
-        if (tile.startingStructure != TileData.StartingStructure.None)
+        if (tile.startingStructure != TileInfo.StartingStructure.None)
         {
             tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Images/Structures/{tile.startingStructure}{tile.startingStructurePlayer}-1.png").texture;
         }
@@ -441,11 +441,11 @@ public class MapDesigner : EditorWindow
         return tex;
     }
 
-    private Texture2D GetUnitTexFromTile(TileData tile)
+    private Texture2D GetUnitTexFromTile(TileInfo tile)
     {
         Texture2D tex = null;
 
-        if (tile.startingUnit != TileData.StartingUnit.None)
+        if (tile.startingUnit != TileInfo.StartingUnit.None)
         {
             tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Images/Units/{tile.startingUnit}{tile.startingUnitPlayer}-1.png").texture;
         }
