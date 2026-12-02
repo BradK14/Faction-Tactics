@@ -11,6 +11,7 @@ public class GameManager : NetworkBehaviour
     [SerializeField] private GameObject loadOverlay;
     [SerializeField] private Tilemap terrainMap;
     [SerializeField] private Tile exampleTile;  // FOR TEST PURPOSES ONLY
+    private MapInfo mapInfo = new();
     private ISession session;
 
     // Functions
@@ -46,9 +47,22 @@ public class GameManager : NetworkBehaviour
 
         // Get map template
         string mapName = session.Properties["Map"].Value;
-        MapTemplate mapTemplate = await Addressables.LoadAssetAsync<MapTemplate>($"Assets/ScriptableObjects/{mapName}.asset").Task;
+        var mapTemplateHandle = Addressables.LoadAssetAsync<MapTemplate>($"Assets/ScriptableObjects/{mapName}.asset");
+        MapTemplate mapTemplate = await mapTemplateHandle.Task;
 
-        // TODO: Implement a timer
+        // Initialize mapInfo server-side
+        mapInfo.InitializeMapInfoForServer(mapTemplate);
+
+        // Release the map template from memory when all done with it
+        if (mapTemplateHandle.IsValid())
+        {
+            Addressables.Release(mapTemplateHandle);
+        }
+
+        // Create the map for the clients
+        CreateMapRPC(mapInfo.width, mapInfo.height);
+
+        // TODO: Implement a networked timer
         if (session.Properties["Timer"].Value == "Yes")
         {
             Debug.Log("Timer on");
@@ -57,10 +71,6 @@ public class GameManager : NetworkBehaviour
         {
             Debug.Log("Timer off");
         }
-
-        // Map
-        CreateMapRPC(mapTemplate.width, mapTemplate.height);
-        Debug.Log(mapTemplate.name);
 
         // Drop the load overlay
         RemoveLoadOverlayRpc();

@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-// This class matches the structure the server expects
 [System.Serializable]
 public class TileTemplate
 {

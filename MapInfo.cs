@@ -1,0 +1,74 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+public class TileInfo
+{
+    public int x;
+    public int y;
+
+    public bool visible = false;
+
+    public int elevation = 0;
+    public bool cliffNorth = false;
+    public bool cliffEast = false;
+    public bool cliffSouth = false;
+    public bool cliffWest = false;
+    public enum ResourceType { None, Purple, Red, Blue }
+    public ResourceType resourceType;
+    public int resourcesLeft = 0;
+
+    // TODO: Implement these
+    //public Unit unit = null;
+    //public Structure structure = null;
+}
+
+public class MapInfo
+{
+    public int width;
+    public int height;
+
+    public List<TileInfo> tiles = new();
+
+    // Access a tile using x, y coordinates
+    public TileInfo GetTile(int x, int y)
+    {
+        // Return null if out of bounds
+        if (x < 0 || x >= width || y < 0 || y >= height)
+        {
+            return null;
+        }
+
+        int index = y * width + x;
+        return tiles[index];
+    }
+
+    // Server only functions
+    public void InitializeMapInfoForServer(MapTemplate mapTemplate)
+    {
+        width = mapTemplate.width;
+        height = mapTemplate.height;
+
+        for (int i = 0; i < mapTemplate.tiles.Count; i++)
+        {
+            // Copy information from template to tile
+            TileTemplate t = mapTemplate.tiles[i];
+            TileInfo tile = new();
+            tile.x = t.x;
+            tile.y = t.y;
+            tile.elevation = t.elevation;
+            tile.cliffNorth = t.cliffNorth;
+            tile.cliffEast = t.cliffEast;
+            tile.cliffSouth = t.cliffSouth;
+            tile.cliffWest = t.cliffWest;
+            tile.resourceType = (TileInfo.ResourceType)t.resourceType;
+            if (tile.resourceType != TileInfo.ResourceType.None)
+            {
+                tile.resourcesLeft = 1000;
+            }
+            // TODO: Implement Unit and Structure initialization
+
+            // Add the tile with complete information to the map's list
+            tiles.Add(tile);
+        }
+    }
+}
