@@ -3,6 +3,7 @@ using Unity.Netcode;
 using Unity.Services.Multiplayer;
 using System.Linq;
 using UnityEngine.Tilemaps;
+using UnityEngine.AddressableAssets;
 
 public class GameManager : NetworkBehaviour
 {
@@ -42,29 +43,24 @@ public class GameManager : NetworkBehaviour
     {
         // Get session info
         session = MultiplayerService.Instance.Sessions.Values.FirstOrDefault();
-        if (session != null)
+
+        // Get map template
+        string mapName = session.Properties["Map"].Value;
+        MapTemplate mapTemplate = await Addressables.LoadAssetAsync<MapTemplate>($"Assets/ScriptableObjects/{mapName}.asset").Task;
+
+        // TODO: Implement a timer
+        if (session.Properties["Timer"].Value == "Yes")
         {
-            Debug.Log($"Session Name: {session.Name}");
-            Debug.Log($"Session ID: {session.Id}");
-            Debug.Log($"Join Code: {session.Code}");
-            Debug.Log($"Players: {session.PlayerCount} / {session.MaxPlayers}");
-
-            if (session.Properties.TryGetValue("Map", out SessionProperty m))
-            {
-                Debug.Log($"Map: {m.Value}");
-            }
-
-            if (session.Properties.TryGetValue("Timer", out SessionProperty t))
-            {
-                Debug.Log($"Timer: {t.Value}");
-            }
+            Debug.Log("Timer on");
+        }
+        else
+        {
+            Debug.Log("Timer off");
         }
 
         // Map
-        CreateMapRPC(5, 5);
-
-        // Delay to test
-        //await Awaitable.WaitForSecondsAsync(5.0f);
+        CreateMapRPC(mapTemplate.width, mapTemplate.height);
+        Debug.Log(mapTemplate.name);
 
         // Drop the load overlay
         RemoveLoadOverlayRpc();

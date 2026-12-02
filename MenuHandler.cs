@@ -208,13 +208,13 @@ public class MenuHandler : MonoBehaviour
     {
         // Start the session
         string timerText;
-        if (timerToggle.isOn) { timerText = "Timer: Yes"; } else { timerText = "Timer: No"; }
+        if (timerToggle.isOn) { timerText = "Yes"; } else { timerText = "No"; }
         await networkManager.StartSessionAsHost(sessionNameInput.text, mapDropdown.options[mapDropdown.value].text, timerText);
 
         // Set up details for the session prep menu
         sessionNameText.text = sessionNameInput.text;
         mapNameText.text = $"Map: {mapDropdown.options[mapDropdown.value].text}";
-        timerInfoText.text = timerText;
+        timerInfoText.text = $"Timer: {timerText}";
 
         // Display the session prep menu
         sessionPrepMenu.SetActive(true);
@@ -228,7 +228,7 @@ public class MenuHandler : MonoBehaviour
         // Set up details for the session prep menu
         sessionNameText.text = querySessionResults.Sessions[0].Name;
         mapNameText.text = $"Map: {querySessionResults.Sessions[0].Properties["Map"].Value}";
-        timerInfoText.text = querySessionResults.Sessions[0].Properties["Timer"].Value;
+        timerInfoText.text = $"Timer: {querySessionResults.Sessions[0].Properties["Timer"].Value}";
 
         // Display the session prep menu
         sessionPrepMenu.SetActive(true);
