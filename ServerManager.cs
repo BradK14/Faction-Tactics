@@ -8,7 +8,7 @@ public class ServerManager : NetworkBehaviour
     // FixedString32Bytes has a max of 30 characters
     private NetworkVariable<Dictionary<FixedString32Bytes, bool>> playersReady = new NetworkVariable<Dictionary<FixedString32Bytes, bool>>();  // TODO: Making this variable public changes its behaviour for some reason
     private MenuHandler menuHandler;
-    private string playerName; // TEMPORARY SIMPLE SOLUTION TO NAMING A PLAYER
+    //private string playerName; // TEMPORARY SIMPLE SOLUTION TO NAMING A PLAYER
 
     public override void OnNetworkSpawn()
     {
@@ -27,7 +27,7 @@ public class ServerManager : NetworkBehaviour
             playersReady.Value = new Dictionary<FixedString32Bytes, bool>();
         }
         //playersReady.OnValueChanged += OnPlayersReadyVariableChanged;  TODO: Decide to get rid of this or implement it
-        playerName = $"Player {NetworkManager.Singleton.LocalClientId + 1}";
+        //playerName = $"Player {NetworkManager.Singleton.LocalClientId + 1}";
         AddPlayerReadyValueRpc(NetworkManager.Singleton.LocalClientId);
 
         SyncPlayerTextRpc();
@@ -99,7 +99,6 @@ public class ServerManager : NetworkBehaviour
 
         menuHandler.SetPlayerTextReadyState(r, $"Player {id + 1}");
     }
-
 
     [Rpc(SendTo.Server)]
     private void SyncPlayerTextRpc()

@@ -18,8 +18,8 @@ public class TileInfo
     public int resourcesLeft = 0;
 
     // TODO: Implement these
-    //public Unit unit = null;
-    //public Structure structure = null;
+    //public UnitInfo unit = null;
+    //public StructureInfo structure = null;
 }
 
 public class MapInfo
@@ -70,5 +70,25 @@ public class MapInfo
             // Add the tile with complete information to the map's list
             tiles.Add(tile);
         }
+    }
+
+    // TODO: Determine visibility of tiles by units and structures associated with the playerNum.  Apply all logic to visible tiles.
+    public MapInfo CreateMapInfoForClient(int playerNum)
+    {
+        MapInfo clientMapInfo = new();
+
+        clientMapInfo.width = width;
+        clientMapInfo.height = height;
+
+        // Create empty tiles with default values
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            TileInfo tile = new();
+            tile.x = tiles[i].x;
+            tile.y = tiles[i].y;
+            clientMapInfo.tiles.Add(tile);
+        }
+
+        return clientMapInfo;
     }
 }
