@@ -9,14 +9,26 @@ public class ServerManager : NetworkBehaviour
     private NetworkVariable<Dictionary<FixedString32Bytes, bool>> playersReady = new NetworkVariable<Dictionary<FixedString32Bytes, bool>>();  // TODO: Making this variable public changes its behaviour for some reason
     private MenuHandler menuHandler;
     //private string playerName; // TEMPORARY SIMPLE SOLUTION TO NAMING A PLAYER
+    private PlayerRoster playerRoster = new();
+    private int playerCount = 0;
+
+    public PlayerRoster GetPlayerRoster() { return playerRoster; }
 
     public override void OnNetworkSpawn()
     {
         // Create a unique ID if none is found
+        /*
         if (!PlayerPrefs.HasKey("GUID"))
         {
             PlayerPrefs.SetString("GUID", System.Guid.NewGuid().ToString());
             PlayerPrefs.Save();
+        }
+        */
+        if (IsServer)
+        {
+            ulong clientId = NetworkManager.Singleton.LocalClientId;
+            // TODO: Change first value to fill an empty player slot, and change the second value to an Authentication
+            playerRoster.AddPlayer(++playerCount, clientId.ToString(), clientId);
         }
 
         menuHandler = FindAnyObjectByType<MenuHandler>();
@@ -121,6 +133,8 @@ public class ServerManager : NetworkBehaviour
     private void RemovePlayerRpc(ulong id)
     {
         playersReady.Value.Remove($"Player {id + 1}");
+        playerCount--;
+        // TODO: Remove the player from the playerRoster
         UpdatePlayerTextRpc();
     }
 }

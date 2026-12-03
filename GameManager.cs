@@ -12,6 +12,7 @@ public class GameManager : NetworkBehaviour
     [SerializeField] private Tilemap terrainMap;
     [SerializeField] private Tile exampleTile;  // FOR TEST PURPOSES ONLY
     private MapInfo mapInfo = new();
+    private PlayerRoster playerRoster;
     private ISession session;
 
     // Functions
@@ -42,6 +43,9 @@ public class GameManager : NetworkBehaviour
     // Server only function to organize and communicate starting information for all clients
     private async void LoadScene()
     {
+        // Get the player roster
+        playerRoster = FindAnyObjectByType<ServerManager>().GetPlayerRoster();
+
         // Get session info
         session = MultiplayerService.Instance.Sessions.Values.FirstOrDefault();
 
@@ -60,7 +64,11 @@ public class GameManager : NetworkBehaviour
         }
 
         // Create the map for the clients
-        CreateMapRPC(mapInfo.width, mapInfo.height);
+        for (int i = 1; i <= playerRoster.GetPlayerCount(); i++)
+        {
+            RpcParams sendParams = RpcTarget.Single(playerRoster.GetPlayersRpcId(i), RpcTargetUse.Temp);
+            //CreateClientsMapRpc(mapInfo.CreateMapInfoForClient(i), sendParams);
+        }
 
         // TODO: Implement a networked timer
         if (session.Properties["Timer"].Value == "Yes")
@@ -78,6 +86,7 @@ public class GameManager : NetworkBehaviour
 
     // RPCs
     // TODO: Make this method create a map with details led by logic fed by the server
+    /*
     [Rpc(SendTo.ClientsAndHost)]
     private void CreateMapRPC(int width, int height)  // TODO: Add a list of tile locations that are visible to the player with tile information
     {
@@ -89,6 +98,19 @@ public class GameManager : NetworkBehaviour
             }
         }
     }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void CreateClientsMapRpc(MapInfo map, RpcParams rpcParams = default)
+    {
+        for (int x = 0; x < map.width; x++)
+        {
+            for (int y = 0; y < map.height; y++)
+            {
+                terrainMap.SetTile(new Vector3Int(x, y, 0), exampleTile);  // TODO: Replace exampleTile with basic 
+            }
+        }
+    }
+    */
 
     [Rpc(SendTo.ClientsAndHost)]
     private void RemoveLoadOverlayRpc()
