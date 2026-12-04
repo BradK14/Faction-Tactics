@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEngine.Tilemaps;
 using UnityEngine.AddressableAssets;
 
+// Server management for gameplay
 public class GameManager : NetworkBehaviour
 {
     // Variables
@@ -33,8 +34,6 @@ public class GameManager : NetworkBehaviour
         if (sceneEvent.SceneEventType == SceneEventType.LoadEventCompleted)
         {
             // Spawn player objects, units, structures, then camera
-            Debug.Log("All clients here");
-
             LoadScene();
         }
     }
@@ -66,8 +65,10 @@ public class GameManager : NetworkBehaviour
         // Create the map for the clients
         for (int i = 1; i <= playerRoster.GetPlayerCount(); i++)
         {
+            NetMapInfo netMapInfo = new();
+            netMapInfo.SetInfo(mapInfo.CreateMapInfoForClient(i));
             RpcParams sendParams = RpcTarget.Single(playerRoster.GetPlayersRpcId(i), RpcTargetUse.Temp);
-            //CreateClientsMapRpc(mapInfo.CreateMapInfoForClient(i), sendParams);
+            InitializeClientsMapRpc(netMapInfo, sendParams);
         }
 
         // TODO: Implement a networked timer
@@ -98,19 +99,19 @@ public class GameManager : NetworkBehaviour
             }
         }
     }
-
+    */
     [Rpc(SendTo.SpecifiedInParams)]
-    private void CreateClientsMapRpc(MapInfo map, RpcParams rpcParams = default)
+    private void InitializeClientsMapRpc(NetMapInfo netMap, RpcParams rpcParams = default)
     {
-        for (int x = 0; x < map.width; x++)
+        netMap.CopyToNewMapInfo(mapInfo);
+        for (int x = 0; x < mapInfo.width; x++)
         {
-            for (int y = 0; y < map.height; y++)
+            for (int y = 0; y < mapInfo.height; y++)
             {
                 terrainMap.SetTile(new Vector3Int(x, y, 0), exampleTile);  // TODO: Replace exampleTile with basic 
             }
         }
     }
-    */
 
     [Rpc(SendTo.ClientsAndHost)]
     private void RemoveLoadOverlayRpc()

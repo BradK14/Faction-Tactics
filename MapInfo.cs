@@ -7,6 +7,7 @@ public class TileInfo
     public int y;
 
     public bool visible = false;
+    public bool seen = false;
 
     public int elevation = 0;
     public bool cliffNorth = false;

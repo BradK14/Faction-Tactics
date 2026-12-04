@@ -1,3 +1,4 @@
+// TODO: Seriously take a look at this file because it is older and filled with bad code that is thoroughly connected to a player's menu
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
@@ -26,9 +27,19 @@ public class ServerManager : NetworkBehaviour
         */
         if (IsServer)
         {
-            ulong clientId = NetworkManager.Singleton.LocalClientId;
-            // TODO: Change first value to fill an empty player slot, and change the second value to an Authentication
-            playerRoster.AddPlayer(++playerCount, clientId.ToString(), clientId);
+            if (IsHost)
+            {
+                ulong clientId = NetworkManager.Singleton.LocalClientId;
+                // TODO: Change first value to fill an empty player slot, and change the second value to an Authentication
+                playerRoster.AddPlayer(++playerCount, clientId.ToString(), clientId);
+            }
+
+            // TODO: Implement these callbacks for collecting Unity Authenticated playerIds
+            //NetworkManager.Singleton.NetworkConfig.ConnectionApproval = true;
+            //NetworkManager.Singleton.ConnectionApprovalCallback += HandleConnectionApproval;
+            NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
+            //NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnected;
+
         }
 
         menuHandler = FindAnyObjectByType<MenuHandler>();
@@ -45,6 +56,42 @@ public class ServerManager : NetworkBehaviour
         SyncPlayerTextRpc();
     }
 
+    public override void OnNetworkDespawn()
+    {
+        if (IsServer && NetworkManager.Singleton != null)
+        {
+            // TODO: Implement these after the callbacks have been implemented
+            //NetworkManager.Singleton.ConnectionApprovalCallback -= HandleConnectionApproval;
+            NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
+            //NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnected;
+        }
+    }
+
+    // TODO: Implement this to handle connections using Unity Authentication
+    /*
+    private void HandleConnectionApproval(
+        NetworkManager.ConnectionApprovalRequest request,
+        NetworkManager.ConnectionApprovalResponse response)
+    {
+        // TODO: Receive playerId here and immediately set everything needed into the playerRoster.  Remove playerRoster code from OnClientConnected.
+
+        response.Approved = true;
+        response.CreatePlayerObject = true;
+    }
+    */
+
+    // Temporary solution to connecting clients
+    private void OnClientConnected(ulong clientId)
+    {
+        playerRoster.AddPlayer(++playerCount, clientId.ToString(), clientId);
+    }
+
+    private void OnClientDisconnected(ulong clientId)
+    {
+        // TODO: Remove from playerRoster
+    }
+
+    // TODO: Decide if this is how I would like to change the player ready values or not
     /*
     private void OnPlayersReadyVariableChanged(Dictionary<FixedString32Bytes, bool> prev, Dictionary<FixedString32Bytes, bool> newValue)
     {

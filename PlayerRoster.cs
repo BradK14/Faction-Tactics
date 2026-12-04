@@ -40,5 +40,6 @@ public class PlayerRoster
     {
         players[playerNum] = playerId;
         clientIds[playerId] = clientId;
+        playerCount++;
     }
 }
