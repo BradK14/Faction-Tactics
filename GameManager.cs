@@ -50,7 +50,7 @@ public class GameManager : NetworkBehaviour
 
         // Get map template
         string mapName = session.Properties["Map"].Value;
-        var mapTemplateHandle = Addressables.LoadAssetAsync<MapTemplate>($"Assets/ScriptableObjects/{mapName}.asset");
+        var mapTemplateHandle = Addressables.LoadAssetAsync<MapTemplate>($"Assets/ScriptableObjects/Maps/{mapName}.asset");
         MapTemplate mapTemplate = await mapTemplateHandle.Task;
 
         // Initialize mapInfo server-side

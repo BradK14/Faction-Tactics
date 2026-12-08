@@ -42,9 +42,9 @@ public class MapDesigner : EditorWindow
             if (GUILayout.Button("Create New Map"))
             {
                 // Ensure the target directory exists
-                if (!Directory.Exists("Assets/ScriptableObjects"))
+                if (!Directory.Exists("Assets/ScriptableObjects/Maps"))
                 {
-                    Directory.CreateDirectory("Assets/ScriptableObjects");
+                    Directory.CreateDirectory("Assets/ScriptableObjects/Maps");
                 }
 
                 // Create an empty map
@@ -57,7 +57,7 @@ public class MapDesigner : EditorWindow
                 // Set name, use a default name for a fall back.  
                 string safeMapName = string.IsNullOrEmpty(mapName) ? "NewMapDesign" : mapName;
 
-                string mapPath = $"Assets/ScriptableObjects/{safeMapName}.asset";
+                string mapPath = $"Assets/ScriptableObjects/Maps{safeMapName}.asset";
                 mapPath = AssetDatabase.GenerateUniqueAssetPath(mapPath);
 
                 AssetDatabase.CreateAsset(newMap, mapPath);

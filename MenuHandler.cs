@@ -33,7 +33,7 @@ public class MenuHandler : MonoBehaviour
     private void Start()
     {
         // Set up
-        List<string> mapOptions = Directory.EnumerateFiles("Assets/ScriptableObjects", "*.asset").Select(Path.GetFileNameWithoutExtension).ToList();
+        List<string> mapOptions = Directory.EnumerateFiles("Assets/ScriptableObjects/Maps", "*.asset").Select(Path.GetFileNameWithoutExtension).ToList();
         mapDropdown.AddOptions(mapOptions);
 
         // Show the title menu
