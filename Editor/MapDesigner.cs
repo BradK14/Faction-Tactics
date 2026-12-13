@@ -136,7 +136,7 @@ public class MapDesigner : EditorWindow
                 }
 
                 // Selection highlight layer
-                Texture2D highlightTex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Images/Other/GameCursor.png").texture;
+                Texture2D highlightTex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/VisualAssets/Images/Other/GameCursor.png").texture;
                 if (selectedIndeces.Contains(index))
                 {
                     GUI.DrawTexture(tileRect, highlightTex, ScaleMode.ScaleToFit, true);
@@ -392,11 +392,7 @@ public class MapDesigner : EditorWindow
 
     private Texture2D GetGroundTexFromTile(TileTemplate tile)
     {
-        Texture2D tex = null;
-
-        tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Images/Terrain/Ground{tile.elevation}.png").texture;
-
-        return tex;
+        return AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/VisualAssets/Images/Terrain/Ground{tile.elevation}.png").texture;
     }
 
     private Texture2D GetCliffTexFromTile(TileTemplate tile)
@@ -411,7 +407,7 @@ public class MapDesigner : EditorWindow
 
         if (all != "")
         {
-            tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Images/Terrain/Cliff{all}.png").texture;
+            tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/VisualAssets/Images/Terrain/Cliff{all}.png").texture;
         }
 
         return tex;
@@ -423,7 +419,7 @@ public class MapDesigner : EditorWindow
 
         if (tile.resourceType != TileTemplate.ResourceType.None)
         {
-            tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Images/Terrain/{tile.resourceType}Resource.png").texture;
+            tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/VisualAssets/Images/Terrain/{tile.resourceType}Resource.png").texture;
         }
 
         return tex;
@@ -435,7 +431,7 @@ public class MapDesigner : EditorWindow
 
         if (tile.startingStructure != TileTemplate.StartingStructure.None)
         {
-            tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Images/Structures/{tile.startingStructure}{tile.startingStructurePlayer}-1.png").texture;
+            tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/VisualAssets/Images/Structures/{tile.startingStructure}{tile.startingStructurePlayer}-1.png").texture;
         }
 
         return tex;
@@ -447,7 +443,7 @@ public class MapDesigner : EditorWindow
 
         if (tile.startingUnit != TileTemplate.StartingUnit.None)
         {
-            tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Images/Units/{tile.startingUnit}{tile.startingUnitPlayer}-1.png").texture;
+            tex = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/VisualAssets/Images/Units/{tile.startingUnit}{tile.startingUnitPlayer}-1.png").texture;
         }
 
         return tex;
