@@ -9,9 +9,7 @@ using UnityEngine.AddressableAssets;
 public class GameManager : NetworkBehaviour
 {
     // Variables
-    [SerializeField] private GameObject loadOverlay;
-    [SerializeField] private Tilemap terrainMap;
-    [SerializeField] private Tile exampleTile;  // FOR TEST PURPOSES ONLY
+    [SerializeField] private PlayerInfo playerInfo;
     private MapInfo mapInfo = new();
     private PlayerRoster playerRoster;
     private ISession session;
@@ -103,19 +101,14 @@ public class GameManager : NetworkBehaviour
     [Rpc(SendTo.SpecifiedInParams)]
     private void InitializeClientsMapRpc(NetMapInfo netMap, RpcParams rpcParams = default)
     {
-        netMap.CopyToNewMapInfo(mapInfo);
-        for (int x = 0; x < mapInfo.width; x++)
-        {
-            for (int y = 0; y < mapInfo.height; y++)
-            {
-                terrainMap.SetTile(new Vector3Int(x, y, 0), exampleTile);  // TODO: Replace exampleTile with basic 
-            }
-        }
+        netMap.CopyToNewMapInfo(playerInfo.mapInfo);
+
+        playerInfo.UpdateMapVisualLayout();
     }
 
     [Rpc(SendTo.ClientsAndHost)]
     private void RemoveLoadOverlayRpc()
     {
-        loadOverlay.SetActive(false);
+        playerInfo.RemoveLoadOverlay();
     }
 }

@@ -57,7 +57,7 @@ public class MapDesigner : EditorWindow
                 // Set name, use a default name for a fall back.  
                 string safeMapName = string.IsNullOrEmpty(mapName) ? "NewMapDesign" : mapName;
 
-                string mapPath = $"Assets/ScriptableObjects/Maps{safeMapName}.asset";
+                string mapPath = $"Assets/ScriptableObjects/Maps/{safeMapName}.asset";
                 mapPath = AssetDatabase.GenerateUniqueAssetPath(mapPath);
 
                 AssetDatabase.CreateAsset(newMap, mapPath);
