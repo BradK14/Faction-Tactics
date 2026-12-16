@@ -10,7 +10,7 @@ public class SpriteToTileConverter
     public static void CreateTilesFromSelectedSprites()
     {
         Object[] selectedObjects = Selection.GetFiltered(typeof(Object), SelectionMode.DeepAssets);
-        List<Sprite> spritesToConvert = new List<Sprite>();
+        List<Sprite> spritesToConvert = new();
 
         foreach (Object obj in selectedObjects)
         {
