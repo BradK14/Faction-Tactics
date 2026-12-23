@@ -60,6 +60,7 @@ public class GameManager : NetworkBehaviour
             Addressables.Release(mapTemplateHandle);
         }
 
+        // TODO: Create a handshake with clients to see when they are finished setting up their map related assets before sending them map creation information
         // Create the map for the clients
         for (int i = 1; i <= playerRoster.GetPlayerCount(); i++)
         {
@@ -70,6 +71,7 @@ public class GameManager : NetworkBehaviour
         }
 
         // TODO: Implement a networked timer
+        /*
         if (session.Properties["Timer"].Value == "Yes")
         {
             Debug.Log("Timer on");
@@ -78,6 +80,7 @@ public class GameManager : NetworkBehaviour
         {
             Debug.Log("Timer off");
         }
+        */
 
         // Drop the load overlay
         RemoveLoadOverlayRpc();
@@ -102,7 +105,6 @@ public class GameManager : NetworkBehaviour
     private void InitializeClientsMapRpc(NetMapInfo netMap, RpcParams rpcParams = default)
     {
         netMap.CopyToNewMapInfo(playerInfo.mapInfo);
-
         playerInfo.UpdateMapVisualLayout();
     }
 

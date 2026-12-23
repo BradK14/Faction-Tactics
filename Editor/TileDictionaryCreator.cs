@@ -33,8 +33,7 @@ public class TileDictionaryCreator
         TileDictionary tileDictionary = ScriptableObject.CreateInstance<TileDictionary>();
         foreach (Tile tile in tiles)
         {
-            //tile.sprite = sprite;
-            tileDictionary[Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(tile))] = tile;
+            tileDictionary.AddTileInEditor(Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(tile)), tile);
         }
 
         // Create a name and path for the completed dictionary

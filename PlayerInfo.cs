@@ -1,5 +1,7 @@
 // This class is meant to hold and utilize local client information only
+using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.Tilemaps;
 
 public class PlayerInfo : MonoBehaviour
@@ -11,8 +13,52 @@ public class PlayerInfo : MonoBehaviour
     [SerializeField] private Tilemap resourceMap;
     [SerializeField] private Tilemap structureMap;
     [SerializeField] private Tilemap unitMap;
+    private TileDictionary groundDictionary;
+    private TileDictionary cliffDictionary;
+    private TileDictionary resourceDictionary;
+    private TileDictionary structureDictionary;
+    private TileDictionary unitDictionary;
+    private TileDictionary otherDictionary;
 
-    public MapInfo mapInfo;
+    public MapInfo mapInfo = new();
+
+    private void Awake()
+    {
+        LoadDictionaries();
+    }
+
+    public async void LoadDictionaries()
+    {
+        var groundDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/GroundDictionary.asset");
+        groundDictionary = await groundDictionaryHandle.Task;
+        groundDictionary.InitializeDictionary();
+        Addressables.Release(groundDictionaryHandle);
+
+        var cliffDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/CliffDictionary.asset");
+        cliffDictionary = await cliffDictionaryHandle.Task;
+        cliffDictionary.InitializeDictionary();
+        Addressables.Release(cliffDictionaryHandle);
+
+        var resourceDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/ResourceDictionary.asset");
+        resourceDictionary = await resourceDictionaryHandle.Task;
+        resourceDictionary.InitializeDictionary();
+        Addressables.Release(resourceDictionaryHandle);
+
+        var structureDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/StructureDictionary.asset");
+        structureDictionary = await structureDictionaryHandle.Task;
+        structureDictionary.InitializeDictionary();
+        Addressables.Release(structureDictionaryHandle);
+
+        var unitDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/UnitDictionary.asset");
+        unitDictionary = await unitDictionaryHandle.Task;
+        unitDictionary.InitializeDictionary();
+        Addressables.Release(unitDictionaryHandle);
+
+        var otherDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/OtherDictionary.asset");
+        otherDictionary = await otherDictionaryHandle.Task;
+        otherDictionary.InitializeDictionary();
+        Addressables.Release(otherDictionaryHandle);
+    }
 
     public void UpdateMapVisualLayout()
     {
@@ -20,7 +66,8 @@ public class PlayerInfo : MonoBehaviour
         {
             for (int y = 0; y < mapInfo.height; y++)
             {
-                //terrainMap.SetTile(new Vector3Int(x, y, 0), );
+                TileInfo tile = mapInfo.GetTile(x, y);
+                terrainMap.SetTile(new Vector3Int(x, y, 0), groundDictionary[$"Ground{tile.elevation}"]);
             }
         }
     }

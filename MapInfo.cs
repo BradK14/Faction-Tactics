@@ -87,6 +87,7 @@ public class MapInfo
             TileInfo tile = new();
             tile.x = tiles[i].x;
             tile.y = tiles[i].y;
+            tile.elevation = tiles[i].elevation;
             clientMapInfo.tiles.Add(tile);
         }
 
