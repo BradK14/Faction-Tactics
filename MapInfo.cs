@@ -81,13 +81,22 @@ public class MapInfo
         clientMapInfo.width = width;
         clientMapInfo.height = height;
 
-        // Create empty tiles with default values
+        // TODO: Replace this with only tiles the client should see.  For now this reveals all tiles.
         for (int i = 0; i < tiles.Count; i++)
         {
             TileInfo tile = new();
             tile.x = tiles[i].x;
             tile.y = tiles[i].y;
             tile.elevation = tiles[i].elevation;
+            tile.cliffNorth = tiles[i].cliffNorth;
+            tile.cliffEast = tiles[i].cliffEast;
+            tile.cliffSouth = tiles[i].cliffSouth;
+            tile.cliffWest = tiles[i].cliffWest;
+            tile.resourceType = tiles[i].resourceType;
+            tile.resourcesLeft = tiles[i].resourcesLeft;
+            //tile.unit = tiles[i].unit;
+            //tile.structure = tiles[i].structure;
+
             clientMapInfo.tiles.Add(tile);
         }
 

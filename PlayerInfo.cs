@@ -22,44 +22,42 @@ public class PlayerInfo : MonoBehaviour
 
     public MapInfo mapInfo = new();
 
-    private void Awake()
-    {
-        LoadDictionaries();
-    }
-
-    public async void LoadDictionaries()
+    // TODO: Split these up to make them work in parallel
+    // TODO: Find an appropriate place to put Addressables.Release(handles);
+    public async Task LoadDictionaries()
     {
         var groundDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/GroundDictionary.asset");
         groundDictionary = await groundDictionaryHandle.Task;
         groundDictionary.InitializeDictionary();
-        Addressables.Release(groundDictionaryHandle);
+        //Addressables.Release(groundDictionaryHandle);
 
         var cliffDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/CliffDictionary.asset");
         cliffDictionary = await cliffDictionaryHandle.Task;
         cliffDictionary.InitializeDictionary();
-        Addressables.Release(cliffDictionaryHandle);
+        //Addressables.Release(cliffDictionaryHandle);
 
         var resourceDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/ResourceDictionary.asset");
         resourceDictionary = await resourceDictionaryHandle.Task;
         resourceDictionary.InitializeDictionary();
-        Addressables.Release(resourceDictionaryHandle);
+        //Addressables.Release(resourceDictionaryHandle);
 
         var structureDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/StructureDictionary.asset");
         structureDictionary = await structureDictionaryHandle.Task;
         structureDictionary.InitializeDictionary();
-        Addressables.Release(structureDictionaryHandle);
+        //Addressables.Release(structureDictionaryHandle);
 
         var unitDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/UnitDictionary.asset");
         unitDictionary = await unitDictionaryHandle.Task;
         unitDictionary.InitializeDictionary();
-        Addressables.Release(unitDictionaryHandle);
+        //Addressables.Release(unitDictionaryHandle);
 
         var otherDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/OtherDictionary.asset");
         otherDictionary = await otherDictionaryHandle.Task;
         otherDictionary.InitializeDictionary();
-        Addressables.Release(otherDictionaryHandle);
+        //Addressables.Release(otherDictionaryHandle);
     }
 
+    // TODO: Will need to be updated later for fog of war
     public void UpdateMapVisualLayout()
     {
         for (int x = 0; x < mapInfo.width; x++)
@@ -67,9 +65,43 @@ public class PlayerInfo : MonoBehaviour
             for (int y = 0; y < mapInfo.height; y++)
             {
                 TileInfo tile = mapInfo.GetTile(x, y);
-                terrainMap.SetTile(new Vector3Int(x, y, 0), groundDictionary[$"Ground{tile.elevation}"]);
+                string key = GetGroundKey(tile);
+                if (key != null) terrainMap.SetTile(new Vector3Int(x, y, 0), groundDictionary[key]);
+                key = GetCliffKey(tile);
+                if (key != null) cliffMap.SetTile(new Vector3Int(x, y, 0), cliffDictionary[key]);
+                key = GetResourceKey(tile);
+                if (key != null) resourceMap.SetTile(new Vector3Int(x, y, 0), resourceDictionary[key]);
+                //structureMap
+                //unitMap
             }
         }
+    }
+
+    private string GetGroundKey(TileInfo tile)
+    {
+        return (tile.elevation != 0) ? $"Ground{tile.elevation}" : null;
+    }
+
+    private string GetCliffKey(TileInfo tile)
+    {
+        string key = "Cliff";
+
+        key += tile.cliffNorth ? "N" : "";
+        key += tile.cliffEast ? "E" : "";
+        key += tile.cliffSouth ? "S" : "";
+        key += tile.cliffWest ? "W" : "";
+
+        if (key == "Cliff")
+        {
+            return null;
+        }
+
+        return key;
+    }
+
+    private string GetResourceKey(TileInfo tile)
+    {
+        return (tile.resourceType != TileInfo.ResourceType.None) ? $"{tile.resourceType}Resource" : null;
     }
 
     public void RemoveLoadOverlay() { loadOverlay.SetActive(false); }

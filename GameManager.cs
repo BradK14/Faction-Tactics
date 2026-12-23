@@ -2,13 +2,14 @@ using UnityEngine;
 using Unity.Netcode;
 using Unity.Services.Multiplayer;
 using System.Linq;
-using UnityEngine.Tilemaps;
 using UnityEngine.AddressableAssets;
+using System.Collections.Generic;
 
 // Server management for gameplay
 public class GameManager : NetworkBehaviour
 {
     // Variables
+    private HashSet<ulong> playersReady = new();
     [SerializeField] private PlayerInfo playerInfo;
     private MapInfo mapInfo = new();
     private PlayerRoster playerRoster;
@@ -36,7 +37,6 @@ public class GameManager : NetworkBehaviour
         }
     }
 
-    // TODO: This function is filled with work in progress/proof of concept stuff that needs more work
     // Server only function to organize and communicate starting information for all clients
     private async void LoadScene()
     {
@@ -60,7 +60,6 @@ public class GameManager : NetworkBehaviour
             Addressables.Release(mapTemplateHandle);
         }
 
-        // TODO: Create a handshake with clients to see when they are finished setting up their map related assets before sending them map creation information
         // Create the map for the clients
         for (int i = 1; i <= playerRoster.GetPlayerCount(); i++)
         {
@@ -81,33 +80,43 @@ public class GameManager : NetworkBehaviour
             Debug.Log("Timer off");
         }
         */
-
-        // Drop the load overlay
-        RemoveLoadOverlayRpc();
     }
 
     // RPCs
-    // TODO: Make this method create a map with details led by logic fed by the server
-    /*
-    [Rpc(SendTo.ClientsAndHost)]
-    private void CreateMapRPC(int width, int height)  // TODO: Add a list of tile locations that are visible to the player with tile information
-    {
-        for (int x = 0; x < width; x++)
-        {
-            for (int y = 0; y < height; y++)
-            {
-                terrainMap.SetTile(new Vector3Int(x, y, 0), exampleTile);  // TODO: Replace exampleTile with basic 
-            }
-        }
-    }
-    */
     [Rpc(SendTo.SpecifiedInParams)]
     private void InitializeClientsMapRpc(NetMapInfo netMap, RpcParams rpcParams = default)
     {
         netMap.CopyToNewMapInfo(playerInfo.mapInfo);
+        InitializeClientsMap();
+    }
+    // Helper to above function
+    private async void InitializeClientsMap()
+    {
+        await playerInfo.LoadDictionaries();
         playerInfo.UpdateMapVisualLayout();
+        SetPlayerReadyRpc(NetworkManager.Singleton.LocalClientId);
     }
 
+    // Start game when all clients report they are ready
+    [Rpc(SendTo.Server)]
+    private void SetPlayerReadyRpc(ulong id)
+    {
+        playersReady.Add(id);
+
+        bool ready = true;
+        for (int i = 1; i <= playerRoster.GetPlayerCount(); i++)
+        {
+            if (!playersReady.Contains(playerRoster.GetPlayersRpcId(i)))
+            {
+                ready = false;
+                break;
+            }
+        }
+
+        if (ready) RemoveLoadOverlayRpc();
+    }
+
+    // Remove the loading screen at the start of the screen that is hiding the visuals until all is loaded in appropriately
     [Rpc(SendTo.ClientsAndHost)]
     private void RemoveLoadOverlayRpc()
     {
