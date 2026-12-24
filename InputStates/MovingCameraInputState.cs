@@ -3,13 +3,9 @@ using UnityEngine.InputSystem;
 
 public class MovingCameraInputState : BaseInputState
 {
-    private Camera cam;
     private Vector2 mouseLocation;
 
-    public MovingCameraInputState(PlayerInputStateManager sm, InputReader inp) : base(sm, inp)
-    {
-        cam = Camera.main;
-    }    
+    public MovingCameraInputState(PlayerInputStateManager sm, InputReader inp) : base(sm, inp) { }    
 
     public override void Enter()
     {

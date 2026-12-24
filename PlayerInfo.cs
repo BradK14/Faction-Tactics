@@ -15,6 +15,7 @@ public class PlayerInfo : MonoBehaviour
     [SerializeField] private Tilemap resourceMap;
     [SerializeField] private Tilemap structureMap;
     [SerializeField] private Tilemap unitMap;
+    [SerializeField] private Tilemap otherMap;
     private TileDictionary groundDictionary;
     private TileDictionary cliffDictionary;
     private TileDictionary resourceDictionary;
@@ -22,7 +23,7 @@ public class PlayerInfo : MonoBehaviour
     private TileDictionary unitDictionary;
     private TileDictionary otherDictionary;
     private List<AsyncOperationHandle<TileDictionary>> tDictionaryHandles = new();  // This is parallel to the tile dictionaries above
-
+    private Vector3Int gameCursorLocation = new();
     public MapInfo mapInfo = new();
 
     // TODO: Find an appropriate place to put Addressables.Release(handles);
@@ -108,4 +109,22 @@ public class PlayerInfo : MonoBehaviour
     }
 
     public void RemoveLoadOverlay() { loadOverlay.SetActive(false); }
+
+    public void DisplayGameCursor(Vector2 mousePos)
+    {
+        Vector3Int mouseLocation = otherMap.WorldToCell(mousePos);
+
+        // Check if mouse location is within map bounds
+        int x = mouseLocation.x;
+        int y = mouseLocation.y;
+        bool inBounds = (x >= 0 && x < mapInfo.width && y >= 0 && y < mapInfo.height);
+
+        // If the mouse is in a new cell, change the cursor location to it
+        if (gameCursorLocation != mouseLocation && inBounds)
+        {
+            otherMap.SetTile(gameCursorLocation, null);
+            otherMap.SetTile(mouseLocation, otherDictionary["GameCursor"]);
+            gameCursorLocation = mouseLocation;
+        }
+    }
 }

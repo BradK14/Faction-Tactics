@@ -11,6 +11,7 @@ public class GameManager : NetworkBehaviour
     // Variables
     private HashSet<ulong> playersReady = new();
     [SerializeField] private PlayerInfo playerInfo;
+    [SerializeField] private PlayerInputStateManager playerInputStateManager;
     private MapInfo mapInfo = new();
     private PlayerRoster playerRoster;
     private ISession session;
@@ -113,13 +114,17 @@ public class GameManager : NetworkBehaviour
             }
         }
 
-        if (ready) RemoveLoadOverlayRpc();
+        if (ready)
+        {
+            StartGameRpc();
+        }
     }
 
     // Remove the loading screen at the start of the screen that is hiding the visuals until all is loaded in appropriately
     [Rpc(SendTo.ClientsAndHost)]
-    private void RemoveLoadOverlayRpc()
+    private void StartGameRpc()
     {
         playerInfo.RemoveLoadOverlay();
+        playerInputStateManager.EnterPlayerTurnState();
     }
 }

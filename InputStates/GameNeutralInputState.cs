@@ -1,19 +1,21 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class GameNeutralInputState : BaseInputState
 {
-    public GameNeutralInputState(PlayerInputStateManager sm, InputReader inp) : base(sm, inp) { }
+    private PlayerInfo playerInfo;
+    public GameNeutralInputState(PlayerInputStateManager sm, InputReader inp, PlayerInfo pI) : base(sm, inp) { playerInfo = pI; }
 
     public override void Enter()
     {
-        //input.ClickEvent += OnClick;
         input.RightMouseDownEvent += OnRightClick;
+        input.MouseMovePosEvent += OnMouseMovePos;
     }
 
     public override void Exit()
     {
-        //input.ClickEvent -= OnClick;
         input.RightMouseDownEvent -= OnRightClick;
+        input.MouseMovePosEvent -= OnMouseMovePos;
     }
 
     private void OnRightClick()
@@ -21,11 +23,8 @@ public class GameNeutralInputState : BaseInputState
         stateManager.SwitchState(stateManager.movingCameraInputState);
     }
 
-    /*
-    private void OnClick()
+    private void OnMouseMovePos(Vector2 mousePos)
     {
-        Debug.Log("Hello World");
-        stateManager.ExampleFunction();
+        playerInfo.DisplayGameCursor(Camera.main.ScreenToWorldPoint(mousePos));
     }
-    */
 }
