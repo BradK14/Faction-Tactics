@@ -1,7 +1,9 @@
 // This class is meant to hold and utilize local client information only
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.Tilemaps;
 
 public class PlayerInfo : MonoBehaviour
@@ -19,42 +21,43 @@ public class PlayerInfo : MonoBehaviour
     private TileDictionary structureDictionary;
     private TileDictionary unitDictionary;
     private TileDictionary otherDictionary;
+    private List<AsyncOperationHandle<TileDictionary>> tDictionaryHandles = new();  // This is parallel to the tile dictionaries above
 
     public MapInfo mapInfo = new();
 
-    // TODO: Split these up to make them work in parallel
     // TODO: Find an appropriate place to put Addressables.Release(handles);
     public async Task LoadDictionaries()
     {
-        var groundDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/GroundDictionary.asset");
-        groundDictionary = await groundDictionaryHandle.Task;
+        // Fill the tile dictionary handles in the order that the dictionaries are written above (it also matches tile map layer order)
+        tDictionaryHandles.Add(Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/GroundDictionary.asset"));
+        tDictionaryHandles.Add(Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/CliffDictionary.asset"));
+        tDictionaryHandles.Add(Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/ResourceDictionary.asset"));
+        tDictionaryHandles.Add(Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/StructureDictionary.asset"));
+        tDictionaryHandles.Add(Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/UnitDictionary.asset"));
+        tDictionaryHandles.Add(Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/OtherDictionary.asset"));
+
+        // Load the dictionaries
+        List<Task> tasks = new();
+        for (int i = 0; i < tDictionaryHandles.Count; i++)
+        {
+            tasks.Add(tDictionaryHandles[i].Task);
+        }
+
+        await Task.WhenAll(tasks);
+
+        // Assign the dictionaries
+        groundDictionary = tDictionaryHandles[0].Result;
         groundDictionary.InitializeDictionary();
-        //Addressables.Release(groundDictionaryHandle);
-
-        var cliffDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/CliffDictionary.asset");
-        cliffDictionary = await cliffDictionaryHandle.Task;
+        cliffDictionary = tDictionaryHandles[1].Result;
         cliffDictionary.InitializeDictionary();
-        //Addressables.Release(cliffDictionaryHandle);
-
-        var resourceDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/ResourceDictionary.asset");
-        resourceDictionary = await resourceDictionaryHandle.Task;
+        resourceDictionary = tDictionaryHandles[2].Result;
         resourceDictionary.InitializeDictionary();
-        //Addressables.Release(resourceDictionaryHandle);
-
-        var structureDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/StructureDictionary.asset");
-        structureDictionary = await structureDictionaryHandle.Task;
+        structureDictionary = tDictionaryHandles[3].Result;
         structureDictionary.InitializeDictionary();
-        //Addressables.Release(structureDictionaryHandle);
-
-        var unitDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/UnitDictionary.asset");
-        unitDictionary = await unitDictionaryHandle.Task;
+        unitDictionary = tDictionaryHandles[4].Result;
         unitDictionary.InitializeDictionary();
-        //Addressables.Release(unitDictionaryHandle);
-
-        var otherDictionaryHandle = Addressables.LoadAssetAsync<TileDictionary>($"Assets/ScriptableObjects/TileDictionaries/OtherDictionary.asset");
-        otherDictionary = await otherDictionaryHandle.Task;
+        otherDictionary = tDictionaryHandles[5].Result;
         otherDictionary.InitializeDictionary();
-        //Addressables.Release(otherDictionaryHandle);
     }
 
     // TODO: Will need to be updated later for fog of war
